@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Immipedia Agentic AI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            background-color: #0078d7;
+            color: white;
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            font-size: 2em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        main {
+            margin-top: 30px;
+            width: 90%;
+            max-width: 700px;
+        }
+
+        form {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px 0 0 5px;
+            font-size: 1em;
+        }
+
+        button {
+            padding: 12px 20px;
+            background-color: #0078d7;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        button:hover {
+            background-color: #005ea2;
+        }
+
+        .card {
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .ImmigrationAgent { background-color: #0078d7; }
+        .EducationAgent   { background-color: #28a745; }
+        .JobsAgent        { background-color: #ff9800; }
+        .GeneralAgent     { background-color: #6c757d; }
+
+        .card h3 {
+            margin-top: 0;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            background: #f1f1f1;
+            padding: 10px;
+            border-radius: 5px;
+            color: #333;
+        }
+
+        .history {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>Immipedia Agentic AI</header>
+    <main>
+        <form id="askForm">
+            <input type="text" id="question" placeholder="Ask something..." required>
+            <button type="submit">Ask</button>
+        </form>
+
+        <div id="responseContainer"></div>
+    </main>
+
+    <script>
+        const form = document.getElementById('askForm');
+        const container = document.getElementById('responseContainer');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const q = document.getElementById('question').value;
+            
+            const res = await fetch(`/ask?question=${encodeURIComponent(q)}`);
+            const data = await res.json();
+
+            container.innerHTML = `
+                <div class="card ${data.handled_by}">
+                    <h3>Question:</h3>
+                    <pre>${data.question}</pre>
+                </div>
+                <div class="card ${data.handled_by}">
+                    <h3>Answer:</h3>
+                    <pre>${data.answer}</pre>
+                </div>
+                <div class="card ${data.handled_by}">
+                    <h3>Handled By:</h3>
+                    <pre>${data.handled_by}</pre>
+                </div>
+                <div class="card ${data.handled_by}">
+                    <h3 onclick="toggleHistory()" style="cursor:pointer;">History (click to expand/collapse)</h3>
+                    <div class="history" id="history" style="display:none;">
+                        <pre>${data.history.join('\n')}</pre>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('question').value = "";
+        });
+
+        function toggleHistory() {
+            const h = document.getElementById('history');
+            if (h.style.display === "none") {
+                h.style.display = "block";
+            } else {
+                h.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
